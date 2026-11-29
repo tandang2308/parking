@@ -89,6 +89,7 @@ class LotsController extends ChangeNotifier {
   List<LatLng>? takeFitRequest() {
     final fit = _fitRequest;
     _fitRequest = null;
+    if (fit != null) _fitting = true;
     return fit;
   }
 
@@ -97,6 +98,10 @@ class LotsController extends ChangeNotifier {
   double? _searchZoom;
   MapCamera? _camera;
   bool _gestureSinceSearch = false;
+  // AC4 (#30, QA PR #50 O1): during the app's own zoom-out after Expand the
+  // "Search this area" reference follows the camera, so only a user pan
+  // from the fitted view counts (AC6).
+  bool _fitting = false;
   bool _showSearchArea = false;
 
   /// Pins currently shown (kept while loading and on error, AC3/AC5).
@@ -181,6 +186,7 @@ class LotsController extends ChangeNotifier {
     _searchCentre = request.point;
     _searchZoom = _camera?.zoom;
     _gestureSinceSearch = false;
+    _fitting = false;
     _showSearchArea = false;
     _load(request);
   }
@@ -259,10 +265,12 @@ class LotsController extends ChangeNotifier {
     _camera = camera;
     if (hasGesture) {
       _gestureSinceSearch = true;
+      _fitting = false;
     } else if (!_gestureSinceSearch) {
       // Programmatic moves after a trigger (e.g. the zoom-16 animation of
       // US-1.1 AC2/AC8) set the reference zoom.
       _searchZoom = camera.zoom;
+      if (_fitting) _searchCentre = camera.center;
     }
     _searchZoom ??= camera.zoom;
     _updateChip();
@@ -271,6 +279,7 @@ class LotsController extends ChangeNotifier {
   /// A user-initiated zoom that is not a map gesture (cluster tap, AC7).
   void onUserZoom() {
     _gestureSinceSearch = true;
+    _fitting = false;
   }
 
   void _updateChip() {
