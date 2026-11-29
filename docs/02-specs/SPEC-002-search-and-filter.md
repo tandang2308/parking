@@ -3,14 +3,14 @@
 | Field | Value |
 |---|---|
 | Epic | E2 |
-| Status | Draft |
-| Version | 0.1 |
+| Status | Approved |
+| Version | 0.2 |
 | Author | Tech Lead |
 | Reviewers | PO, Tech Lead, QA |
 | Last updated | 2026-11-29 |
 | Related | SPEC-001 (map, `nearby_lots`, BR-1–BR-17), ADR-0002, ADR-0007, ADR-0009, US-2.1, US-2.2, US-2.3 · depends on US-1.2 (map + RPC), US-4.1 (OSM data), US-4.4 (field survey — data for US-2.3), SPEC-003 (lot detail route `/lot/:id`, `opening_hours` format), SPEC-005 (i18n framework, analytics consent) |
 
-Items marked *(Tech Lead decision — PO approves via PR)* are proposals the PO accepts or changes in the PR review. Real PO decisions are collected in §9 (Q-1 …). SPEC-001 rules (BR-n) are referenced as "SPEC-001 BR-n"; rules of this spec are **BR-F1 …** to avoid ID clashes.
+**PO approval (2026-11-29, PR #47): all Tech Lead decisions and all §9 recommendations accepted.** Items marked *(Tech Lead decision — PO approves via PR)* are therefore approved as written. Real PO decisions are collected in §9 (Q-1 …). SPEC-001 rules (BR-n) are referenced as "SPEC-001 BR-n"; rules of this spec are **BR-F1 …** to avoid ID clashes.
 
 ## 1. Goal
 Help a driver find a **suitable** lot, not just the nearest pin: only lots for their vehicle (US-2.1), a distance-sorted list for quick comparison (US-2.2), and — once the data exists — only lots that are open now and within their budget (US-2.3). E2 extends the E1 map screen (S2); it adds no new search triggers that send location in new ways and keeps all SPEC-001 privacy rules.
@@ -31,7 +31,7 @@ Help a driver find a **suitable** lot, not just the nearest pin: only lots for t
 |---|---|---|---|
 | US-2.1 | 3 | **3** (unchanged) | "so that" clause (Q-9), mockup (Q-8), team estimate |
 | US-2.2 | 5 | **5** (unchanged; +2 if the unnamed-lot fix in Q-5 option A is done inside the story instead of as a US-4.x data task) | Q-5, mockup, estimate; US-1.2 merged |
-| US-2.3 | 5 | **8**, or split **US-2.3a "open now" (5)** + **US-2.3b "price" (3)** (Q-3) — new RPC params, migration, opening-hours format and evaluation incl. over-midnight/time zone, unknown-value handling, importer mapping | Q-1, Q-2, Q-3, Q-6, `opening_hours` format agreed with SPEC-003, mockup, estimate |
+| US-2.3 | 5 | **Split (PO, Q-3): US-2.3a "open now" (5)** + **US-2.3b "price" (3)** — new RPC params, migration, opening-hours format and evaluation incl. over-midnight/time zone, unknown-value handling, importer mapping | Q-1, Q-2, Q-3, Q-6, `opening_hours` format agreed with SPEC-003, mockup, estimate |
 
 ## 2. User stories & acceptance criteria
 All user-facing strings have a key in §6. Story wording adds a "so that" clause (DoR) — *(Tech Lead proposal; PO confirms wording, Q-9)*.
@@ -238,8 +238,8 @@ Mock points: SPEC-001 §8 (MP-1 … MP-7). **Test data (local-only seed, supabas
 | TC-2.3.7 | BR-F10 | Device time zone set to UTC−5 → open-now result unchanged (server time) |
 | TC-2.3.8 | NFR-F2 | Traffic/analytics inspection: no coordinates in analytics, filters only in POST body |
 
-## 9. Open questions (PO to decide)
-Each question has the Tech Lead recommendation.
+## 9. Open questions — decided
+**PO decision 2026-11-29 (PR #47 comment "Accept all recommendations"):** every recommendation below is accepted. In short: Q-1 option B (show unknown lots, labelled, with the hint) · Q-2 Sprint 2 = US-2.1 + US-2.2 + E4 data work; US-2.3 after US-4.4, threshold ≥ 30% of lots in Bãi Trước / Bãi Sau with hours/prices · Q-3 split into US-2.3a (5 SP) + US-2.3b (3 SP) · Q-4 keep car-only · Q-5 option A as a new E4 task (US-4.5) before US-2.2 · Q-6 presets as listed · Q-7 wording as drafted · Q-8 §3 text wireframe is enough for DoR · Q-9 §2 story wording adopted in the backlog · Q-10 no address search in the MVP.
 
 - **Q-1 Unknown values in "open now" / price filters.** Options: (A) strict — hide unknown lots (today: every filter result is empty); (B) lenient — show unknown lots, labelled, plus the unknown-count hint; (C) lenient by default with a user switch "Include lots without info". **Recommendation: B** (BR-F6, US-2.3 AC6/AC7); the RPC keeps `include_unknown` so C or A can be added later without an API break.
 - **Q-2 Sprint timing of US-2.3.** With 0 of 40 lots having hours or prices, the filters will exclude nothing at Sprint 2 review. **Recommendation:** Sprint 2 takes US-2.1 + US-2.2 (+ E4 data work, esp. US-4.4 with the survey fields of §5.4); US-2.3 is planned after US-4.4 has captured hours/prices for the pilot areas (e.g. ≥ 30% of lots in Bãi Trước / Bãi Sau — threshold PO to set).
@@ -255,4 +255,5 @@ Each question has the Tech Lead recommendation.
 ## 10. Change history
 | Version | Date | Change | By |
 |---|---|---|---|
+| 0.2 | 2026-11-29 | PO accepted all recommendations (PR #47): status Approved; §9 decisions recorded; US-2.3 split into US-2.3a/b; unnamed-lot fix = new US-4.5. | Main agent (for PO) |
 | 0.1 | 2026-11-29 | Initial draft for Sprint 2 refinement: US-2.1–2.3 ACs, BR-F1–F12, RPC extension contract, `opening_hours` format proposal, data-gap analysis, l10n, analytics, TCs, Q-1–Q-10 | Tech Lead |
