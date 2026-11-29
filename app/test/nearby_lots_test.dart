@@ -598,6 +598,46 @@ void main() {
       expect(retry.height, greaterThanOrEqualTo(48));
     });
   }
+
+  testWidgets('AC9 (PO 2026-11-29, QA Q2): cap hint hides after a pan and '
+      'while the error banner shows', (tester) async {
+    final repo = FakeLotsRepository(lots: _manyLots(50));
+    await _launch(tester, repo);
+    expect(find.byKey(_cap), findsOneWidget);
+
+    // Pan away → "Search this area" replaces the cap hint.
+    await tester.drag(find.byType(FlutterMap), const Offset(-350, 0));
+    await _settle(tester);
+    expect(find.byKey(_chip), findsOneWidget);
+    expect(find.byKey(_cap), findsNothing);
+
+    // Search fails → error banner; the 50 old pins stay, the hint doesn't.
+    repo.error = const FormatException('x');
+    await tester.tap(find.byKey(_chip));
+    await _settle(tester);
+    expect(find.byKey(_errorBanner), findsOneWidget);
+    expect(find.byKey(_cap), findsNothing);
+
+    // Retry succeeds → hint is back.
+    repo.error = null;
+    await tester.tap(find.byKey(_retry));
+    await _settle(tester);
+    expect(find.byKey(_errorBanner), findsNothing);
+    expect(find.byKey(_cap), findsOneWidget);
+  });
+
+  testWidgets('AC8 (PO 2026-11-29, QA Q1): system Back closes the mini card '
+      'first and keeps the map', (tester) async {
+    await _launch(tester, FakeLotsRepository(lots: _threeLots));
+    await tester.tap(find.byKey(_pin('car')));
+    await _settle(tester);
+    expect(find.byKey(const ValueKey('lot-card-car')), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await _settle(tester);
+    expect(find.byKey(const ValueKey('lot-card-car')), findsNothing);
+    expect(find.byType(FlutterMap), findsOneWidget);
+  });
 }
 
 /// [n] lots spread on a grid far enough apart to stay mostly visible.

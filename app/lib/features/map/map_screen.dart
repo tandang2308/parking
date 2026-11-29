@@ -312,160 +312,168 @@ class _MapScreenState extends State<MapScreen>
     // the bottom (the card and FAB come back afterwards).
     final selected = adjusting ? null : _lots.selectedLot;
 
-    return Scaffold(
-      body: Stack(
-        children: [
-          FlutterMap(
-            mapController: _map,
-            options: MapOptions(
-              initialCenter: MapConstants.defaultCentre,
-              initialZoom: MapConstants.initialZoom,
-              minZoom: MapConstants.minZoom,
-              maxZoom: widget.tileConfig.maxZoom,
-              onMapReady: _onMapReady,
-              onPositionChanged: _onPositionChanged,
-              onTap: _onMapTap,
-              onLongPress: _onLongPress, // US-1.3 AC2
-            ),
-            children: [
-              buildBaseTileLayer(
-                widget.tileConfig,
-                styleLoader: widget.styleLoader,
+    // US-1.2 AC8: system Back closes an open mini card before leaving the
+    // screen (PO 2026-11-29, QA Q1).
+    return PopScope(
+      canPop: selected == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _lots.select(null);
+      },
+      child: Scaffold(
+        body: Stack(
+          children: [
+            FlutterMap(
+              mapController: _map,
+              options: MapOptions(
+                initialCenter: MapConstants.defaultCentre,
+                initialZoom: MapConstants.initialZoom,
+                minZoom: MapConstants.minZoom,
+                maxZoom: widget.tileConfig.maxZoom,
+                onMapReady: _onMapReady,
+                onPositionChanged: _onPositionChanged,
+                onTap: _onMapTap,
+                onLongPress: _onLongPress, // US-1.3 AC2
               ),
-              if (fix != null)
-                // AC2: accuracy circle, radius = reported accuracy.
-                CircleLayer(
-                  key: const ValueKey('user-accuracy-circle'),
-                  circles: [
-                    CircleMarker(
-                      point: fix.position,
-                      radius: fix.accuracy,
-                      useRadiusInMeter: true,
-                      color: const Color(0x332196F3),
-                      borderColor: const Color(0x802196F3),
-                      borderStrokeWidth: 1,
-                    ),
-                  ],
+              children: [
+                buildBaseTileLayer(
+                  widget.tileConfig,
+                  styleLoader: widget.styleLoader,
                 ),
-              // US-1.2 AC2, AC7, AC8.
-              LotPinsLayer(
-                key: const ValueKey('lot-pins-layer'),
-                lots: _lots.lots,
-                selectedId: selected?.id,
-                spiderfiedKey: _spiderKey,
-                // Adjust mode: pins are not selectable (no card shown).
-                onLotTap: adjusting ? (_) {} : _lots.select,
-                onClusterTap: _onClusterTap,
-              ),
-              if (fix != null)
-                MarkerLayer(
-                  markers: [
-                    Marker(
-                      point: fix.position,
-                      width: 22,
-                      height: 22,
-                      child: const _BlueDot(key: ValueKey('user-location-dot')),
-                    ),
-                  ],
-                ),
-              if (manual != null)
-                MarkerLayer(markers: [manualPositionMarker(context, manual)]),
-              // SPEC-001 BR-13: attribution always visible, text from config.
-              MapAttribution(
-                key: const ValueKey('map-attribution'),
-                text: widget.tileConfig.attribution,
-              ),
-            ],
-          ),
-          // US-1.3 AC2: crosshair fixed at the screen centre (= map centre).
-          if (adjusting) const AdjustCrosshair(),
-          SafeArea(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: adjusting
-                    ? const AdjustHint()
-                    : Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(child: _buildTopColumn(l10n, bannerKind)),
-                          const SizedBox(width: 8),
-                          _OverflowMenu(onSetPosition: _onSetPosition),
-                        ],
+                if (fix != null)
+                  // AC2: accuracy circle, radius = reported accuracy.
+                  CircleLayer(
+                    key: const ValueKey('user-accuracy-circle'),
+                    circles: [
+                      CircleMarker(
+                        point: fix.position,
+                        radius: fix.accuracy,
+                        useRadiusInMeter: true,
+                        color: const Color(0x332196F3),
+                        borderColor: const Color(0x802196F3),
+                        borderStrokeWidth: 1,
                       ),
+                    ],
+                  ),
+                // US-1.2 AC2, AC7, AC8.
+                LotPinsLayer(
+                  key: const ValueKey('lot-pins-layer'),
+                  lots: _lots.lots,
+                  selectedId: selected?.id,
+                  spiderfiedKey: _spiderKey,
+                  // Adjust mode: pins are not selectable (no card shown).
+                  onLotTap: adjusting ? (_) {} : _lots.select,
+                  onClusterTap: _onClusterTap,
+                ),
+                if (fix != null)
+                  MarkerLayer(
+                    markers: [
+                      Marker(
+                        point: fix.position,
+                        width: 22,
+                        height: 22,
+                        child: const _BlueDot(key: ValueKey('user-location-dot')),
+                      ),
+                    ],
+                  ),
+                if (manual != null)
+                  MarkerLayer(markers: [manualPositionMarker(context, manual)]),
+                // SPEC-001 BR-13: attribution always visible, text from config.
+                MapAttribution(
+                  key: const ValueKey('map-attribution'),
+                  text: widget.tileConfig.attribution,
+                ),
+              ],
+            ),
+            // US-1.3 AC2: crosshair fixed at the screen centre (= map centre).
+            if (adjusting) const AdjustCrosshair(),
+            SafeArea(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: adjusting
+                      ? const AdjustHint()
+                      : Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: _buildTopColumn(l10n, bannerKind)),
+                            const SizedBox(width: 8),
+                            _OverflowMenu(onSetPosition: _onSetPosition),
+                          ],
+                        ),
+                ),
               ),
             ),
-          ),
-          // US-1.2 AC8 mini card: bottom, left of the FAB and above the
-          // attribution (BR-13: never covered).
-          if (selected != null)
-            Positioned(
-              left: 8,
-              right: 84,
-              bottom: 48,
-              child: SafeArea(
-                // Wide screens (Web/tablet): keep the card compact so the
-                // distance stays next to the name.
-                child: Align(
-                  alignment: Alignment.bottomLeft,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: LotMiniCard.maxWidth,
-                    ),
-                    child: LotMiniCard(
-                      key: ValueKey('lot-card-${selected.id}'),
-                      lot: selected,
-                      distanceMetres: switch (_userPosition) {
-                        final LatLng user =>
-                          haversineMetres(user, selected.position),
-                        null => null,
-                      },
-                      onTap: () => _openLot(selected),
+            // US-1.2 AC8 mini card: bottom, left of the FAB and above the
+            // attribution (BR-13: never covered).
+            if (selected != null)
+              Positioned(
+                left: 8,
+                right: 84,
+                bottom: 48,
+                child: SafeArea(
+                  // Wide screens (Web/tablet): keep the card compact so the
+                  // distance stays next to the name.
+                  child: Align(
+                    alignment: Alignment.bottomLeft,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: LotMiniCard.maxWidth,
+                      ),
+                      child: LotMiniCard(
+                        key: ValueKey('lot-card-${selected.id}'),
+                        lot: selected,
+                        distanceMetres: switch (_userPosition) {
+                          final LatLng user =>
+                            haversineMetres(user, selected.position),
+                          null => null,
+                        },
+                        onTap: () => _openLot(selected),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          if (adjusting)
-            // US-1.3 AC2/AC3/AC5: above the attribution (BR-13).
-            Positioned(
-              left: 8,
-              right: 8,
-              bottom: 48,
-              child: SafeArea(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: LotMiniCard.maxWidth,
+            if (adjusting)
+              // US-1.3 AC2/AC3/AC5: above the attribution (BR-13).
+              Positioned(
+                left: 8,
+                right: 8,
+                bottom: 48,
+                child: SafeArea(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: LotMiniCard.maxWidth,
+                      ),
+                      child: AdjustActions(
+                        onCancel: _location.cancelAdjust,
+                        onConfirm: _onConfirmAdjust,
+                      ),
                     ),
-                    child: AdjustActions(
-                      onCancel: _location.cancelAdjust,
-                      onConfirm: _onConfirmAdjust,
+                  ),
+                ),
+              )
+            else
+              // "My location" FAB above the attribution (BR-13: never covered).
+              Positioned(
+                right: 16,
+                bottom: 48,
+                child: SafeArea(
+                  child: FloatingActionButton(
+                    key: const ValueKey('fab-my-location'),
+                    tooltip: l10n.a11y_my_location,
+                    onPressed: _location.onMyLocation,
+                    child: Icon(
+                      _location.followMode
+                          ? Icons.my_location
+                          : Icons.location_searching,
                     ),
                   ),
                 ),
               ),
-            )
-          else
-            // "My location" FAB above the attribution (BR-13: never covered).
-            Positioned(
-              right: 16,
-              bottom: 48,
-              child: SafeArea(
-                child: FloatingActionButton(
-                  key: const ValueKey('fab-my-location'),
-                  tooltip: l10n.a11y_my_location,
-                  onPressed: _location.onMyLocation,
-                  child: Icon(
-                    _location.followMode
-                        ? Icons.my_location
-                        : Icons.location_searching,
-                  ),
-                ),
-              ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
