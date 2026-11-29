@@ -61,5 +61,5 @@
 | E8 | Booking & payment | Commission model; MoMo/ZaloPay/VNPay |
 | E9 | Reviews & user reports | "Lot is full", "price changed" |
 | E10 | Dedicated admin web panel | Replace Supabase Studio. _Tech note: if built in TypeScript, include the Effect evaluation from E7 in its ADR._ |
-| E11 | Store release | Google Play ($25) + App Store ($99/yr) |
-| E12 | Multi-city expansion | Đà Lạt, Nha Trang, HCMC center |
+| E11 | Store release | Google Play ($25) + App Store ($99/yr). _Native iOS app requested by the PO 2026-11-29 (#45): needs a Mac with Xcode (or paid macOS CI) and the Apple Developer account → new ADR (breaks the $0 MVP rule, ADR-0002). Until then iPhone users use the Web build._ |
+| E12 | Multi-city expansion | Đà Lạt, Nha Trang, HCMC center. _PO 2026-11-29 (#44): goal widened to all of Vietnam; first scope the service area, a nationwide OSM import and Supabase free-tier limits (spec + ADR if it costs money)._ |
