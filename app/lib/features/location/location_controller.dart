@@ -147,6 +147,7 @@ class LocationController extends ChangeNotifier {
   LocationStatus _status;
   LocationFix? _fix;
   bool _followMode = false;
+  bool _followBeforeAdjust = false; // US-1.3 AC5: restored on Cancel
   bool _userPanned = false;
   bool _firstPositionDone = false;
   bool _requestInFlight = false;
@@ -622,14 +623,23 @@ class LocationController extends ChangeNotifier {
   void startAdjust() {
     if (_adjusting) return;
     _adjusting = true;
+    _followBeforeAdjust = _followMode;
     _followMode = false;
     _notify();
   }
 
   /// US-1.3 AC5: leave adjust mode; position and pins unchanged, no request.
+  /// If the map followed the GPS dot before adjust mode, follow mode comes
+  /// back and the camera returns to the dot (PO 2026-11-29, QA Q2).
   void cancelAdjust() {
     if (!_adjusting) return;
     _adjusting = false;
+    final fix = blueDot;
+    if (_followBeforeAdjust && fix != null) {
+      _followMode = true;
+      moveCamera(fix.position, null);
+    }
+    _followBeforeAdjust = false;
     _notify();
   }
 
@@ -639,6 +649,7 @@ class LocationController extends ChangeNotifier {
   void confirmAdjust(LatLng position) {
     if (!_adjusting) return;
     _adjusting = false;
+    _followBeforeAdjust = false;
     _manual = position;
     _followMode = false;
     _firstPositionDone = true; // a later timeout must not reload
