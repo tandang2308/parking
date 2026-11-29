@@ -81,6 +81,16 @@ class LotsController extends ChangeNotifier {
   bool _autoRetryAvailable = false;
   bool _disposed = false;
   String? _selectedId;
+  List<LatLng>? _fitRequest;
+
+  /// AC4 (#30): after a successful "Expand to 3 km" search, the points the
+  /// camera must show (search point + found lots). One-shot: returns the
+  /// request once and clears it.
+  List<LatLng>? takeFitRequest() {
+    final fit = _fitRequest;
+    _fitRequest = null;
+    return fit;
+  }
 
   // "Search this area" (BR-3 (d)).
   LatLng? _searchCentre;
@@ -217,6 +227,13 @@ class LotsController extends ChangeNotifier {
     if (_selectedId != null && !_lots.any((l) => l.id == _selectedId)) {
       _selectedId = null;
     }
+    // AC4 (#30): the expanded lots are usually off screen at zoom 16, so the
+    // map zooms out to show them (also after Retry of an expanded search).
+    _fitRequest = request.kind == LotsSearchKind.position &&
+            request.radiusM >= expandedRadiusM &&
+            result.isNotEmpty
+        ? [request.point, for (final lot in result) lot.position]
+        : null;
     if (result.isEmpty) {
       _empty = switch (request.kind) {
         LotsSearchKind.area => LotsEmptyState.area,

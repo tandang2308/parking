@@ -111,6 +111,37 @@ final _threeLots = [
 ];
 
 void main() {
+  testWidgets('AC4 / TC-1.2.3 (#30): Expand zooms out so the search point '
+      'and all lots found within 3 km are on screen', (tester) async {
+    final repo = FakeLotsRepository();
+    await _launch(tester, repo);
+    expect(find.byKey(_expand), findsOneWidget);
+    final zoomBefore = _camera(tester).zoom;
+
+    // 1.4–2.7 km from the centre, like MP-5 in the QA run.
+    final c = _centre;
+    repo.lots = [
+      lotAt('w', c.latitude, c.longitude - 0.0245), // ~2.7 km west
+      lotAt('s', c.latitude - 0.0126, c.longitude), // ~1.4 km south
+      lotAt('n', c.latitude + 0.0180, c.longitude + 0.0050),
+    ];
+    await tester.tap(find.byKey(_expand));
+    await _settle(tester);
+
+    final camera = _camera(tester);
+    expect(camera.zoom, lessThan(zoomBefore));
+    final screen = Offset.zero & tester.view.physicalSize;
+    for (final id in ['w', 's', 'n']) {
+      final pin = find.byKey(_pin(id));
+      expect(pin, findsOneWidget, reason: 'pin $id rendered');
+      expect(screen.contains(tester.getCenter(pin)), isTrue,
+          reason: 'pin $id on screen');
+    }
+    expect(camera.visibleBounds.contains(c), isTrue); // search point too
+    expect(find.byKey(_chip), findsNothing); // not a user pan
+    expect(repo.calls, hasLength(2)); // the fit itself never loads
+  });
+
   testWidgets('AC1 / AC10 / TC-1.2.10: no location → nearby_lots at the '
       'default centre, 1000 m; pins appear', (tester) async {
     final repo = FakeLotsRepository(lots: _threeLots);
