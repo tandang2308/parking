@@ -13,7 +13,8 @@ class MapAttribution extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Align(
-      alignment: Alignment.bottomRight,
+      // BR-13: bottom-left (#40).
+      alignment: Alignment.bottomLeft,
       child: SafeArea(
         child: ColoredBox(
           color: const Color(0xCCFFFFFF),
@@ -21,7 +22,7 @@ class MapAttribution extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
             child: Text(
               text,
-              textAlign: TextAlign.end,
+              textAlign: TextAlign.start,
               style: const TextStyle(fontSize: 11, color: Color(0xFF333333)),
             ),
           ),

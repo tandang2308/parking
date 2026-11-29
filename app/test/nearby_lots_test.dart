@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart' as vt;
 import 'package:flutter_test/flutter_test.dart';
@@ -569,6 +570,20 @@ void main() {
       expect(cardRect.overlaps(attribution), isFalse);
       expect(fabRect.overlaps(attribution), isFalse);
       expect(attribution.right, lessThanOrEqualTo(320));
+      // #40 / TC-1.1.21: BR-13 bottom-left.
+      expect(attribution.left, lessThan(16));
+      // #41: the cap hint text wraps inside the chip instead of being clipped.
+      final capText =
+          find.descendant(of: find.byKey(_cap), matching: find.byType(Text));
+      final capPara = tester.renderObject<RenderParagraph>(capText);
+      expect(capPara.didExceedMaxLines, isFalse);
+      final chipRect = tester.getRect(find.byKey(_cap));
+      final textRect = tester.getRect(capText);
+      expect(textRect.height, greaterThan(20)); // wrapped, not one line
+      expect(chipRect.contains(textRect.topLeft), isTrue);
+      expect(chipRect.contains(textRect.bottomRight - const Offset(1, 1)),
+          isTrue);
+      expect(chipRect.right, lessThanOrEqualTo(320));
 
       // Error banner (top priority) + Retry also fit.
       repo.error = const FormatException('x');

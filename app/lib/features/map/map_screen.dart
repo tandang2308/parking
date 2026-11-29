@@ -504,9 +504,13 @@ class _MapScreenState extends State<MapScreen>
             padding: const EdgeInsets.only(top: 8),
             child: Chip(
               key: const ValueKey('hint-cap'),
+              // #41: Chip forces a single line by default; the vi text
+              // needs to wrap on narrow phones.
               label: Text(
                 l10n.hint_cap(LotsRepository.maxLots),
                 textAlign: TextAlign.center,
+                softWrap: true,
+                maxLines: 4,
               ),
             ),
           ),
