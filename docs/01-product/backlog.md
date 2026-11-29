@@ -19,9 +19,9 @@
 ### E2 — Search & Filter
 | ID | User story | SP | Status | Spec |
 |---|---|---|---|---|
-| US-2.1 | As a driver, I want to filter lots by vehicle type (motorbike / car) | 3 | New | — |
-| US-2.2 | As a driver, I want a list of lots sorted by distance | 5 | New | — |
-| US-2.3 | As a driver, I want to filter by "open now" and price | 5 | New | — |
+| US-2.1 | As a driver, I want to filter lots by vehicle type (motorbike / car) | 3 | New | SPEC-002 |
+| US-2.2 | As a driver, I want a list of lots sorted by distance | 5 | New | SPEC-002 |
+| US-2.3 | As a driver, I want to filter by "open now" and price _(SPEC-002 proposes 8 SP or a split 5 + 3 — PO/team to decide, SPEC-002 Q-3)_ | 5 | New | SPEC-002 |
 
 ### E3 — Lot Details
 | ID | User story | SP | Status | Spec |
