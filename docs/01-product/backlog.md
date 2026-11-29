@@ -19,9 +19,10 @@
 ### E2 — Search & Filter
 | ID | User story | SP | Status | Spec |
 |---|---|---|---|---|
-| US-2.1 | As a driver, I want to filter lots by vehicle type (motorbike / car) | 3 | New | — |
-| US-2.2 | As a driver, I want a list of lots sorted by distance | 5 | New | — |
-| US-2.3 | As a driver, I want to filter by "open now" and price | 5 | New | — |
+| US-2.1 | As a driver, I want to filter lots by vehicle type (motorbike / car), so that I only see lots where I can actually park my vehicle | 3 | New | SPEC-002 |
+| US-2.2 | As a driver, I want a list of lots sorted by distance, so that I can compare nearby lots at a glance without tapping each pin. _Needs US-4.5 first._ | 5 | New | SPEC-002 |
+| US-2.3a | As a driver, I want to filter by "open now", so that I don't drive to a lot that is closed. _Split from US-2.3 (PO, SPEC-002 Q-3). Plan after US-4.4 has hours for ≥ 30% of lots in Bãi Trước / Bãi Sau (Q-2)._ | 5 | New | SPEC-002 |
+| US-2.3b | As a driver, I want to filter by price, so that I don't drive to a lot that is too expensive for me. _Split from US-2.3 (PO, SPEC-002 Q-3). Plan after US-4.4 has prices for ≥ 30% of lots in Bãi Trước / Bãi Sau (Q-2)._ | 3 | New | SPEC-002 |
 
 ### E3 — Lot Details
 | ID | User story | SP | Status | Spec |
@@ -35,7 +36,8 @@
 | US-4.1 | As an admin, I want to import existing Vũng Tàu parking data from OpenStreetMap _(Done in PR #12)_ | 3 | Done | — |
 | US-4.2 | As an admin, I want to add/edit/delete lots (via Supabase Studio) | 2 | New | — |
 | US-4.3 | As an admin, I want to mark the "last verified" date of a lot | 2 | New | — |
-| US-4.4 | As the team, we want to field-survey key areas (Bãi Sau, Bãi Trước, center…). _Note: priority up: OSM has only 40 lots, 37 unnamed, mostly tagged car (MTG-2026-11-24-po-decisions-2)._ | 5 | New | — |
+| US-4.4 | As the team, we want to field-survey key areas (Bãi Sau, Bãi Trước, center…). _Note: priority up: OSM has only 40 lots, 37 unnamed, mostly tagged car (MTG-2026-11-24-po-decisions-2). Survey sheet must capture per lot: name, vehicle types, price per visit per type, opening hours (SPEC-002 §5.4)._ | 5 | New | — |
+| US-4.5 | As a driver, I want unnamed lots shown with a clear generic name and address, so that a list of lots is readable. _`name` becomes nullable, the importer writes null instead of the placeholder, app shows the generic name; update SPEC-001 §5 / US-1.2 AC8 (SPEC-002 Q-5 option A, PO 2026-11-29). Before US-2.2._ | 2 | New | SPEC-002 |
 
 ### E5 — Platform
 | ID | User story | SP | Status | Spec |
