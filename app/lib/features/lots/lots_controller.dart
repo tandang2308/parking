@@ -101,8 +101,13 @@ class LotsController extends ChangeNotifier {
   /// AC4 empty state, or `null`.
   LotsEmptyState? get emptyState => _empty;
 
-  /// AC9: exactly the BR-2 maximum was returned.
-  bool get showCapHint => _lots.length >= LotsRepository.maxLots;
+  /// AC9: exactly the BR-2 maximum was returned. Hidden while the error
+  /// banner shows or after a pan ("Search this area" chip): the hint then
+  /// no longer describes what is on screen (PO 2026-11-29, QA Q2).
+  bool get showCapHint =>
+      !_error &&
+      !_showSearchArea &&
+      _lots.length >= LotsRepository.maxLots;
 
   /// AC6: "Search this area" chip.
   bool get showSearchArea => _showSearchArea;
