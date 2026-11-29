@@ -167,6 +167,23 @@ class _MapScreenState extends State<MapScreen>
         _spiderKey = null;
       }
     });
+    final fit = _lots.takeFitRequest();
+    if (fit != null) _fitCameraTo(fit);
+  }
+
+  /// US-1.2 AC4 (#30): zoom out so the search point and all lots found by
+  /// "Expand to 3 km" are visible, clear of the top banner and the bottom
+  /// card / FAB. Never zooms in beyond zoom 16; follow mode turns off so a
+  /// GPS update doesn't pull the camera back ("My location" returns).
+  void _fitCameraTo(List<LatLng> points) {
+    if (!_mapReady) return;
+    final target = CameraFit.coordinates(
+      coordinates: points,
+      padding: const EdgeInsets.fromLTRB(40, 140, 40, 140),
+      maxZoom: 16,
+    ).fit(_map.camera);
+    _location.onUserGesture();
+    _moveCamera(target.center, target.zoom);
   }
 
   void _showUnblockGuide() {

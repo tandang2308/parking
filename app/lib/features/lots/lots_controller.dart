@@ -81,12 +81,27 @@ class LotsController extends ChangeNotifier {
   bool _autoRetryAvailable = false;
   bool _disposed = false;
   String? _selectedId;
+  List<LatLng>? _fitRequest;
+
+  /// AC4 (#30): after a successful "Expand to 3 km" search, the points the
+  /// camera must show (search point + found lots). One-shot: returns the
+  /// request once and clears it.
+  List<LatLng>? takeFitRequest() {
+    final fit = _fitRequest;
+    _fitRequest = null;
+    if (fit != null) _fitting = true;
+    return fit;
+  }
 
   // "Search this area" (BR-3 (d)).
   LatLng? _searchCentre;
   double? _searchZoom;
   MapCamera? _camera;
   bool _gestureSinceSearch = false;
+  // AC4 (#30, QA PR #50 O1): during the app's own zoom-out after Expand the
+  // "Search this area" reference follows the camera, so only a user pan
+  // from the fitted view counts (AC6).
+  bool _fitting = false;
   bool _showSearchArea = false;
 
   /// Pins currently shown (kept while loading and on error, AC3/AC5).
@@ -171,6 +186,7 @@ class LotsController extends ChangeNotifier {
     _searchCentre = request.point;
     _searchZoom = _camera?.zoom;
     _gestureSinceSearch = false;
+    _fitting = false;
     _showSearchArea = false;
     _load(request);
   }
@@ -217,6 +233,13 @@ class LotsController extends ChangeNotifier {
     if (_selectedId != null && !_lots.any((l) => l.id == _selectedId)) {
       _selectedId = null;
     }
+    // AC4 (#30): the expanded lots are usually off screen at zoom 16, so the
+    // map zooms out to show them (also after Retry of an expanded search).
+    _fitRequest = request.kind == LotsSearchKind.position &&
+            request.radiusM >= expandedRadiusM &&
+            result.isNotEmpty
+        ? [request.point, for (final lot in result) lot.position]
+        : null;
     if (result.isEmpty) {
       _empty = switch (request.kind) {
         LotsSearchKind.area => LotsEmptyState.area,
@@ -242,10 +265,12 @@ class LotsController extends ChangeNotifier {
     _camera = camera;
     if (hasGesture) {
       _gestureSinceSearch = true;
+      _fitting = false;
     } else if (!_gestureSinceSearch) {
       // Programmatic moves after a trigger (e.g. the zoom-16 animation of
       // US-1.1 AC2/AC8) set the reference zoom.
       _searchZoom = camera.zoom;
+      if (_fitting) _searchCentre = camera.center;
     }
     _searchZoom ??= camera.zoom;
     _updateChip();
@@ -254,6 +279,7 @@ class LotsController extends ChangeNotifier {
   /// A user-initiated zoom that is not a map gesture (cluster tap, AC7).
   void onUserZoom() {
     _gestureSinceSearch = true;
+    _fitting = false;
   }
 
   void _updateChip() {

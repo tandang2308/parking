@@ -111,6 +111,52 @@ final _threeLots = [
 ];
 
 void main() {
+  testWidgets('AC4 / TC-1.2.3 (#30): Expand zooms out so the search point '
+      'and all lots found within 3 km are on screen', (tester) async {
+    final repo = FakeLotsRepository();
+    await _launch(tester, repo);
+    expect(find.byKey(_expand), findsOneWidget);
+
+
+    // 1.4–2.7 km away, all to the west like MP-5 in the QA run, so the
+    // search point ends up near the edge of the fitted view.
+    final c = _centre;
+    repo.lots = [
+      lotAt('w', c.latitude, c.longitude - 0.0245), // ~2.7 km west
+      lotAt('s', c.latitude - 0.0060, c.longitude - 0.0140), // ~1.7 km SW
+      lotAt('n', c.latitude + 0.0070, c.longitude - 0.0190), // ~2.2 km NW
+    ];
+    await tester.tap(find.byKey(_expand));
+    await _settle(tester);
+
+    final camera = _camera(tester);
+    expect(camera.zoom, lessThanOrEqualTo(16)); // never closer than zoom 16
+    expect(camera.center, isNot(c)); // the camera moved to the lots
+    final screen = Offset.zero & tester.view.physicalSize;
+    for (final id in ['w', 's', 'n']) {
+      final pin = find.byKey(_pin(id));
+      expect(pin, findsOneWidget, reason: 'pin $id rendered');
+      expect(screen.contains(tester.getCenter(pin)), isTrue,
+          reason: 'pin $id on screen');
+    }
+    expect(camera.visibleBounds.contains(c), isTrue); // search point too
+    expect(find.byKey(_chip), findsNothing); // not a user pan
+    expect(repo.calls, hasLength(2)); // the fit itself never loads
+
+    // QA PR #50 O1: the chip threshold counts from the fitted view, so a
+    // small pan in any direction shows no chip; a large one still does.
+    await tester.drag(find.byType(FlutterMap), const Offset(40, 0));
+    await _settle(tester);
+    expect(find.byKey(_chip), findsNothing);
+    await tester.drag(find.byType(FlutterMap), const Offset(-80, 0));
+    await _settle(tester);
+    expect(find.byKey(_chip), findsNothing);
+    await tester.drag(find.byType(FlutterMap), const Offset(-350, 0));
+    await _settle(tester);
+    expect(find.byKey(_chip), findsOneWidget);
+    expect(repo.calls, hasLength(2)); // pans never load
+  });
+
   testWidgets('AC1 / AC10 / TC-1.2.10: no location → nearby_lots at the '
       'default centre, 1000 m; pins appear', (tester) async {
     final repo = FakeLotsRepository(lots: _threeLots);
