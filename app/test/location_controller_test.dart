@@ -850,7 +850,21 @@ void main() {
       expect(h.controller.userPosition, MockPoints.mp1.position);
       expect(h.controller.blueDot, isNotNull);
       expect(h.searches, isEmpty);
+      // PO 2026-11-29 (QA Q2): follow was on → it comes back and the camera
+      // returns to the dot (zoom unchanged).
+      expect(h.controller.followMode, isTrue);
+      expect(h.moves.single, (centre: MockPoints.mp1.position, zoom: null));
+    });
+
+    test('AC5: cancel without follow before → follow stays off, no move',
+        () async {
+      final h = await tracking();
+      h.controller.onUserGesture(); // follow off
+      h.controller.startAdjust();
+      h.controller.cancelAdjust();
+      expect(h.controller.followMode, isFalse);
       expect(h.moves, isEmpty);
+      expect(h.searches, isEmpty);
     });
 
     test('adjust mode: GPS fixes never move the camera', () async {

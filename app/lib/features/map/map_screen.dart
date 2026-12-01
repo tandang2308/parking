@@ -329,12 +329,18 @@ class _MapScreenState extends State<MapScreen>
     // the bottom (the card and FAB come back afterwards).
     final selected = adjusting ? null : _lots.selectedLot;
 
-    // US-1.2 AC8: system Back closes an open mini card before leaving the
-    // screen (PO 2026-11-29, QA Q1).
+    // System Back first cancels adjust mode (US-1.3 AC5), then closes an
+    // open mini card (US-1.2 AC8), then leaves the screen (PO 2026-11-29).
     return PopScope(
-      canPop: selected == null,
+      canPop: !adjusting && selected == null,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _lots.select(null);
+        if (didPop) return;
+        if (_location.isAdjusting) {
+          _camera.stop();
+          _location.cancelAdjust();
+        } else {
+          _lots.select(null);
+        }
       },
       child: Scaffold(
         body: Stack(

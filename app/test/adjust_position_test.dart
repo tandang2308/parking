@@ -531,4 +531,52 @@ void main() {
       });
     }
   });
+  testWidgets('AC5 (PO 2026-11-29, QA Q2): Cancel restores follow mode and '
+      'returns the camera to the GPS dot', (tester) async {
+    final service = FakeLocationService();
+    final repo = FakeLotsRepository();
+    await _launch(tester, repo: repo, service: service);
+    await _emit(tester, service, MockPoints.mp1);
+    expect(find.byIcon(Icons.my_location), findsOneWidget); // follow on
+    final calls = repo.calls.length;
+
+    await _openMenuSetPosition(tester);
+    await _drag(tester, const Offset(200, 120));
+    await tester.tap(find.byKey(_cancel));
+    await _settle(tester);
+
+    _expectAdjustMode(tester, on: false);
+    expect(find.byIcon(Icons.my_location), findsOneWidget); // follow back
+    final camera = tester
+        .widget<FlutterMap>(find.byType(FlutterMap))
+        .mapController!
+        .camera;
+    expect(
+      const Distance().as(LengthUnit.Meter, camera.center,
+          MockPoints.mp1.position),
+      lessThan(5),
+    );
+    expect(repo.calls.length, calls); // Cancel never loads
+  });
+
+  testWidgets('AC5 (PO 2026-11-29, QA Q1): system Back in adjust mode '
+      'cancels adjust mode instead of leaving the map', (tester) async {
+    final service = FakeLocationService();
+    final repo = FakeLotsRepository();
+    await _launch(tester, repo: repo, service: service);
+    await _emit(tester, service, MockPoints.mp1);
+    final calls = repo.calls.length;
+
+    await _openMenuSetPosition(tester);
+    _expectAdjustMode(tester, on: true);
+    await _drag(tester, const Offset(120, 0));
+    await tester.binding.handlePopRoute();
+    await _settle(tester);
+
+    _expectAdjustMode(tester, on: false);
+    expect(find.byType(FlutterMap), findsOneWidget);
+    expect(find.byKey(_manualMarker), findsNothing); // nothing confirmed
+    expect(repo.calls.length, calls);
+  });
 }
+
